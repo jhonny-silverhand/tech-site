@@ -93,7 +93,10 @@ code is vendored; only these conventions are followed.
   `window.__seek(t)` at 24 fps (288 frames, JPEG q92), ffmpeg encodes
   `hero-intro.mp4` (libx264, crf 23, yuv420p, +faststart; 1.09 MB) and
   `hero-intro.webm` (libvpx-vp9, crf 34; 0.81 MB); poster from t=6.15 s.
-  Outputs land in `website/public/media/`.
+  Outputs land in `website/public/media/`. The raw render outputs are also
+  committed in-repo at `motion/hero-intro/renders/` (1.6.1, owner request
+  "push the raw videos on github too") — byte-identical copies kept next to
+  the film's creative source; re-renders must refresh both locations.
 - **`components/HeroBackdropVideo.tsx`** (client) — muted/loop/playsInline
   `<video>` (WebM → MP4 sources, `preload="metadata"`, poster), opacity 0.46
   light / 0.62 dark, behind two gradient scrims hardcoding the hero section

@@ -17,6 +17,7 @@ map, invariants, replaceable inputs and review evidence live there.
 | `composition/assets/fonts/` | Pixels, Fraunces, JetBrains Mono (copied from the website app). |
 | `presets/techsite-default.json` | Preset of record for the shipped render. |
 | `render.py` | Frame capture (Playwright/Chromium) + encode (ffmpeg) → `website/public/media/hero-intro.{mp4,webm}` + poster. |
+| `renders/` | Raw render outputs committed to the repo (owner request 2026-12-04): `hero-intro.{mp4,webm}` + poster, byte-identical to the shipped copies in `website/public/media/`. |
 | → `website/public/media/` | Rendered outputs consumed by `components/HeroBackdropVideo.tsx`. |
 
 ## The 12-second loop
@@ -40,6 +41,14 @@ Requires `playwright` (Chromium) and `ffmpeg`. Edit the composition variables
 (`?wordmark=`, `?tagline=`, `?accent=`, `?ink=`, `?duration=`) or the `NICHES`
 array inside the composition, then re-render and re-run the site checks
 (`tsc --noEmit`, `next build`).
+
+A re-render overwrites `website/public/media/*`; refresh the committed raw
+copies too, so `renders/` stays in sync with what the site ships:
+
+```sh
+cp website/public/media/hero-intro.mp4 website/public/media/hero-intro.webm \
+   website/public/media/hero-intro-poster.jpg motion/hero-intro/renders/
+```
 
 ## Why one dark film for two skins
 

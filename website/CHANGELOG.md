@@ -3,6 +3,20 @@
 All notable changes to tech//site are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.6.1] - 2026-12-04
+
+### Added — raw render outputs committed in-repo (owner request: "push the raw videos on github too")
+
+- **`motion/hero-intro/renders/`** — the raw film renders now live in the film
+  project itself, so the repo carries the videos next to their creative
+  source: `hero-intro.mp4` (1.09 MB, H.264 1920×1080 24 fps), `hero-intro.webm`
+  (0.81 MB, VP9), `hero-intro-poster.jpg` (52 KB). Byte-identical to the
+  shipped copies (sha256-verified at commit time) in `website/public/media/`,
+  which remain the files the hero loads — no app, component, or styling
+  changes. Re-renders must refresh both copies (noted in
+  `motion/hero-intro/README.md`).
+- `package.json` version 1.6.0 → 1.6.1 to stay aligned with this changelog.
+
 ## [1.6.0] - 2026-12-04
 
 ### Added — hero background film, built with the OpenMotion method (owner request: learn nexu-io/openmotion, make an introductory video for the hero, implement it)
