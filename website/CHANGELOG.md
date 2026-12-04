@@ -3,6 +3,56 @@
 All notable changes to tech//site are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.6.0] - 2026-12-04
+
+### Added — hero background film, built with the OpenMotion method (owner request: learn nexu-io/openmotion, make an introductory video for the hero, implement it)
+
+A 12-second, seamless-loop introductory brand film now plays behind the
+homepage hero. Authored as an OpenMotion-style project (deterministic HTML
+composition + `MOTION_DESIGN.md` creative spec + preset + render pipeline);
+no OpenMotion code is vendored, only its documented authoring conventions.
+
+- **`motion/hero-intro/`** (new top-level monorepo folder) — the film's
+  source of truth:
+  - `composition/index.html` — self-contained 1920×1080 canvas composition,
+    deterministic (mulberry32 seed 20261204), local fonts (Pixels, Fraunces,
+    JetBrains Mono — no CDN), URL-overridable composition variables
+    (`?wordmark=`, `?tagline=`, `?accent=`, `?ink=`, `?duration=`), and a
+    `window.__seek(t)` render API. Opening it bare runs a live wall-clock
+    preview.
+  - `MOTION_DESIGN.md` — creative spec per the OpenMotion `Motion.md` format:
+    brand kit, narrative grammar, full second-by-second timing map,
+    invariants, replaceable inputs, and review evidence.
+  - `presets/techsite-default.json` — preset of record (all variables, niche
+    colors, render settings).
+  - `render.py` — production script: drives headless Chromium frame-by-frame
+    (24 fps × 12 s = 288 frames) and encodes with ffmpeg. Requires
+    playwright + ffmpeg; outputs straight into `website/public/media/`.
+- **The film** — `website/public/media/hero-intro.mp4` (1.09 MB, H.264
+  yuv420p), `hero-intro.webm` (0.81 MB, VP9), `hero-intro-poster.jpg`
+  (52 KB). Beats: dot-lattice ignition → `tech//site` wordmark assembles from
+  464 pixel blocks (accent `//`) + tagline → blocks dissolve outward and
+  become the 10 niche nodes (site niche colors) → nodes link into a
+  constellation with mono topic labels → two accent aurora sweeps → settle
+  back to the frame-0 dot field. Every periodic cycle divides the 12 s loop,
+  so frame 288 ≡ frame 0 (measured seam diff 0.078/px) and the file loops
+  seamlessly.
+- **`components/HeroBackdropVideo.tsx`** (new client component) — muted,
+  looping, playsInline `<video>` (WebM first, MP4 fallback, poster) behind
+  the hero copy, `aria-hidden` + `pointer-events-none`. One dark film serves
+  both skins: theme scrims over the exact section backgrounds (light
+  `#ffffff`, dark `#09090B` = Tailwind `void`) blend it into warm-paper and
+  blue-charcoal; `prefers-reduced-motion: reduce` pauses playback and drops
+  autoplay (static poster). Wired into `app/(main)/page.tsx` as the first
+  child of the hero `<section>`.
+- Verified in sandbox: `tsc --noEmit` clean; clean `next build` (55 routes);
+  `next start` loopback — video autoplays muted+looping, headline contrast
+  preserved in light and dark (structural pixel checks), no horizontal
+  overflow at 375 px, reduced-motion pauses the film.
+- Operational note: piping `npm run build` through `head` breaks the pipe and
+  can SIGPIPE-kill the build mid-finalize, leaving `.next` half-written
+  (chunk 400s). Rebuilds now log to a file (documented in help.md).
+
 ## [1.5.0] - 2026-11-14
 
 ### Added — four reader-facing "creative features" (owner request: "some more creative features")

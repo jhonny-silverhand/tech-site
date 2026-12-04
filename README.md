@@ -41,6 +41,11 @@ Everything else — connecting a real database, turning on the admin's AI drafti
 
 ## Core Features
 
+### Brand Film / Hero Backdrop (1.6.0, 2026-12-04)
+- **Introductory hero film** — a 12 s seamless-loop brand video plays behind the homepage hero (muted, `playsInline`, poster fallback): dot-lattice ignition → `tech//site` wordmark assembles from pixel blocks → blocks dissolve into the 10 niche nodes → constellation + aurora sweeps → settle to the loop point
+- **OpenMotion-style project at `motion/hero-intro/`** — deterministic HTML composition, `MOTION_DESIGN.md` creative spec, preset of record, and `render.py` (headless Chromium + ffmpeg) that re-renders `website/public/media/hero-intro.{mp4,webm}` + poster
+- Theme-aware scrims keep hero copy readable in both skins; `prefers-reduced-motion` users get the still poster
+
 ### Editorial Publication
 - **10 niches** (`lib/niches.ts`, slugs immutable): AI Tools, Programming, Android, Windows, Gadgets, Gaming, Career, Finance, Productivity, PC Hardware
 - Article pages with table of contents, code syntax highlighting, niche-specific editorial treatments
@@ -100,10 +105,15 @@ Everything else — connecting a real database, turning on the admin's AI drafti
 
 ## Project Structure
 ```
+motion/hero-intro/        ← hero background film (OpenMotion-style project:
+├── composition/           deterministic HTML canvas + fonts, no CDN
+├── MOTION_DESIGN.md       creative spec: timing map, invariants, presets
+├── presets/               preset of record for the shipped render
+└── render.py              headless Chromium + ffmpeg → website/public/media/
 website/
 ├── app/
 │   ├── (main)/           ← public site chrome (Header, Footer)
-│   │   ├── page.tsx      ← homepage (personalized when logged in)
+│   │   ├── page.tsx      ← homepage (personalized when logged in, hero film behind scrims)
 │   │   ├── articles/[slug]/
 │   │   ├── profile/[username]/
 │   │   ├── profile/@me/  ← redirect to own profile
@@ -137,6 +147,7 @@ website/
 ├── content/
 │   ├── articles/         ← 11 seed articles (markdown)
 │   └── seed-posts.ts     ← local demo data
+├── public/media/         ← rendered hero-intro film (mp4 + webm + poster)
 ├── scripts/hash-password.mjs, gen-version.mjs
 ├── supabase/schema.sql   ← DB schema source of truth (20 tables)
 ├── middleware.ts         ← Supabase session refresh
@@ -147,9 +158,14 @@ website/
 ```bash
 cd website
 npm run dev      # dev server (port 3000)
-npm run build    # production build
+npm run build    # production build (log to a file — don't pipe through head)
 npm run start    # run production build
 npm run lint     # ESLint
+
+# hero background film (requires playwright + ffmpeg)
+cd ../motion/hero-intro
+python3 render.py            # re-render mp4 + webm + poster from the composition
+python3 render.py --poster  # poster frame only
 ```
 
 ## Environment Variables

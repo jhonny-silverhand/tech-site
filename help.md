@@ -1,6 +1,6 @@
 # Help — troubleshooting, FAQ & known gotchas
 
-**Updated:** 2026-11-14. Fast catch-up: read root `compact.md` first.
+**Updated:** 2026-12-04. Fast catch-up: read root `compact.md` first.
 
 ## Quick start
 
@@ -14,6 +14,7 @@ npm run dev                  # http://localhost:3000 — public site works with 
 ## Gotchas (ranked by how often they bite)
 
 1. **Never share `.next` between dev and build.** Symptoms: `vendor-chunks/@supabase.js`, `5611.js`, `SegmentViewNode` manifest errors, random 500s in prod. `npm run dev` deletes `.next` on start; keep that behavior. Don't run two dev servers on the same dir/ports (3000/3003 conflicts seen historically).
+    - **Never pipe `npm run build` through `head`/`grep -m`** (bit us 2026-12-04): closing the pipe can SIGPIPE-kill `next build` mid-finalize, leaving `.next` half-written — the served HTML then references chunk hashes that 400 and the homepage dies with "Application error: a client-side exception". Redirect build output to a log file (`npm run build > /tmp/build.log 2>&1`) and read that. Also: kill `next-server` processes between servers (`pkill -f "next start"` only kills the npx wrapper — the orphaned `next-server` keeps the port and serves a stale manifest).
 2. **Restart dev after editing `.env.local`** — Next.js bakes env at boot. Applies to Vercel too: redeploy after changing dashboard env vars.
 3. **Admin login 401** — `ADMIN_PASSWORD_HASH_B64` is empty or malformed. Generate: `npm run hash-password -- "password"` and paste the base64 exactly. It is base64-encoded because raw bcrypt hashes contain `$` that `.env` parsers silently corrupt.
 4. **Admin dev credentials on record: `admin@techsite.com` / `admin123`** — rotate before trusting any deployment (also in Vercel env).
@@ -35,6 +36,12 @@ npm run dev                  # http://localhost:3000 — public site works with 
     - **Time capsule content** is static curated data in `lib/time-capsule.ts` (35 entries, deterministic daily pick by UTC day-of-year) — not AI, not scraped. To change the day's entry, edit that file; the pick is stable for the whole UTC day.
     - **"Surprise me" needs articles to exist** — it picks from `/api/search-index` (type `post`); with an empty DB and no seeds it's a no-op click.
     - **Shortcuts not firing?** They're inert while typing in any input/textarea/contenteditable or with Ctrl/Cmd/Alt held, and `g` must be followed by the destination key within 1.4 s. `?` toggles the cheat sheet; Esc closes.
+19. **Hero background film (1.6.0, 2026-12-04):**
+    - **Where it lives:** the creative source is `motion/hero-intro/` (OpenMotion-style project — composition HTML, `MOTION_DESIGN.md` spec, preset, `render.py`). The shipped assets are `website/public/media/hero-intro.mp4` (1.09 MB) + `hero-intro.webm` (0.81 MB) + `hero-intro-poster.jpg`; the mount point is `components/HeroBackdropVideo.tsx` (first child of the hero section in `app/(main)/page.tsx`).
+    - **To change the film:** edit `motion/hero-intro/composition/index.html` (or its URL variables `?wordmark= … &tagline= … &accent= …`, or the `NICHES` array inside), then `python3 motion/hero-intro/render.py` (needs `playwright` + `ffmpeg`; ~1–2 min for 288 frames + encode), then rebuild the site. The spec's **Invariants** section (MOTION_DESIGN.md) lists what must survive edits.
+    - **To preview the composition without rendering:** open `motion/hero-intro/composition/index.html` directly in a browser — it runs a live wall-clock loop. Add `?render=1` for the static seek-API mode the renderer uses.
+    - **Video doesn't autoplay?** It's `muted` + `playsInline` (the only reliable autoplay combo); iOS Low Power Mode still refuses — the poster shows, by design. Reduced-motion users get the paused poster, intentionally. If the whole hero is black/broken, check `/media/hero-intro.mp4` returns 200 (the files are committed, not generated at deploy).
+    - **Scrims:** opacity + gradient overlays in `HeroBackdropVideo.tsx` hardcode the hero section backgrounds (`#ffffff` light, `#09090B` dark). Don't replace them with `bg-paper/xx` utilities — Tailwind 3.4 silently drops alpha modifiers on `var()` colors (same latent bug exists in `SiteToast.tsx`'s `bg-paper/95`).
 
 ## FAQ
 

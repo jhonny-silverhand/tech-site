@@ -8,6 +8,7 @@ import {
   getBuyingGuidesForHomepage,
 } from '@/lib/data';
 import { KnowledgeOrbit } from '@/components/KnowledgeOrbit';
+import { HeroBackdropVideo } from '@/components/HeroBackdropVideo';
 import { ShoppingIntelligenceHeroLazy } from '@/components/ShoppingIntelligenceHeroLazy';
 import { BentoGrid } from '@/components/BentoGrid';
 import { HorizontalRail } from '@/components/HorizontalRail';
@@ -58,8 +59,10 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* Hero — adaptive: warm paper in light, deep charcoal in dark */}
+      {/* Hero — adaptive: warm paper in light, deep charcoal in dark,
+          with the motion/hero-intro brand film behind theme scrims */}
       <section className="relative overflow-hidden border-b border-line bg-paper text-ink dark:bg-void dark:text-white">
+        <HeroBackdropVideo />
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"

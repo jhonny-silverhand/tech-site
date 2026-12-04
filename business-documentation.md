@@ -1,6 +1,6 @@
 # Business Documentation — tech//site
 
-**Updated:** 2026-11-14 · Sources: root/website READMEs, live site copy, privacy page, changelogs, session-compaction notes, git history. Items marked *(inferred)* are interpretation of documented behavior, not explicit statements.
+**Updated:** 2026-12-04 · Sources: root/website READMEs, live site copy, privacy page, changelogs, session-compaction notes, git history. Items marked *(inferred)* are interpretation of documented behavior, not explicit statements.
 
 ## 1. Why it exists
 
@@ -13,6 +13,8 @@ Positioning *(inferred from tagline and editorial rules)*: a quality-first alter
 **2026-11-11 — skin reverted (website/CHANGELOG 1.4.1):** owner rejected the visual changes; all styling/icons/typography/color decisions from 1.4.0 were rolled back to the pre-redesign look. **Business surface impact of the revert:** the `/shopping` console *layout* is retained (status strip, stage readout + elapsed counter, ranked ledger, Compare/PC-Builder footer cards), so the transparency positioning above still holds — the tool still shows its work — but it now presents in the original warm cream/coral design language with lucide icons and serif display type, matching the rest of the site.
 
 **2026-11-14 — reader power tools added (website/CHANGELOG 1.5.0):** four additive features, no visual/skin changes (context: the owner had just rejected a restyle, so the constraint was features-not-cosmetics). Business surface impact: (1) **AI TL;DR** extends the transparent-AI positioning from shopping into editorial — summaries are generated on demand through the same central AI router, carry an "AI-generated — verify against the article" label, and are cached 30 min per slug to protect the free-tier quota; (2) **Article Roulette ("Surprise me")** adds a zero-cost engagement loop into the article inventory via the existing search index; (3) **Time Capsule ("From the archive")** is a daily homepage hook made of static hand-curated content — deliberately not AI-generated, avoiding hallucination risk and quota spend; (4) **Keyboard shortcuts + `?` cheat sheet** lower friction for power readers. No pricing, data-source, or auth rules changed; the TL;DR route is public (works logged-out like all reading features).
+
+**2026-12-04 — hero background film (website/CHANGELOG 1.6.0):** an introductory brand film now plays behind the homepage hero, built by learning the open-source **OpenMotion** video method (owner instruction: "learn this and make one introductory video for hero session background and implement it"). Business surface impact: the homepage first impression now carries a brand moment — the `tech//site` wordmark assembles from pixel blocks and dissolves into the 10 niche topics as a constellation (the publication's whole pitch in one silent loop). Cost posture unchanged: the film is a static ~1.9 MB asset (1.09 MB MP4 / 0.81 MB WebM, browsers fetch one), rendered offline from an in-repo composition — no runtime AI, no new vendor. Accessibility posture kept: muted, decorative (`aria-hidden`), text contrast preserved under theme scrims, and reduced-motion users get a still poster instead of autoplay. The creative source (`motion/hero-intro/`) ships in-repo with a spec and preset, so future brand updates are a re-render, not a redesign.
 
 ## 2. Users & audiences
 
