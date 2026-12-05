@@ -1,6 +1,6 @@
 # Technical Documentation — tech//site
 
-**Updated:** 2026-12-05 · **Repo state:** `main` @ 1.6.2 (hero background film undone after owner review; 1.5.0 reader features intact; v2 skin untouched) · **Live:** https://tech-site-new.vercel.app/
+**Updated:** 2026-12-05 · **Repo state:** `main` @ 1.7.0 (Motion Studio at /motion; hero film undone 1.6.2; 1.5.0 reader features intact; v2 skin untouched) · **Live:** https://tech-site-new.vercel.app/
 
 ## 1. What this is
 
@@ -18,7 +18,8 @@ tech-site/
 │   ├── supabase/schema.sql   ← DB source of truth (20 tables, idempotent)
 │   ├── docs/                 ← environment.md, design-liquid-glass.md
 │   ├── scripts/              ← gen-version.mjs, hash-password.mjs
-│   └── public/               ← fonts/Pixels.ttf, theme cats, showcase/, version.json
+│   └── public/               ← fonts/Pixels.ttf, theme cats, showcase/, media/motion/ (studio films + live composition), version.json
+├── motion/studio/            ← /motion film studio (OpenMotion-style; see §4a)
 ├── Guides/                   ← setup walkthroughs (00–04) + legacy SQL (v4.0 era)
 ├── marketing-page/           ← static marketing HTML + Pixels font (also at /showcase)
 ├── design-research/          ← 3.0 editorial design research
@@ -64,17 +65,47 @@ Scripts (`website/package.json`): `dev` (wipes `.next`, then `next dev --turbopa
 - `recordView` (reading history) is fire-and-forget.
 - Session notes report: clean build of 55 routes (1.5.0), ~103 kB shared First Load JS.
 
-## 4a. Motion subsystem — hero background film (1.6.0, 2026-12-04 → undone in 1.6.2, 2026-12-05)
+## 4a. Motion subsystem — the /motion studio (1.7.0, 2026-12-05)
 
-Removed after owner review ("nah doesnt look good, undo"): the
-`HeroBackdropVideo` component and its hero mount, `website/public/media/hero-intro.*`,
-and the `motion/hero-intro/` OpenMotion-style project are deleted; the homepage
-hero is back to the exact pre-film markup. What survives from that round: the
-learned **OpenMotion** conventions (`github.com/nexu-io/openmotion` —
-deterministic seekable HTML compositions, `Motion.md`-format specs, presets as
-shipped-values records, headless Chromium frame capture + ffmpeg encode, no
-code vendored) and the build-discipline rule recorded in §"Build discipline"
-(never pipe `npm run build` through `head`).
+The OpenMotion method (`github.com/nexu-io/openmotion` — studied from source,
+no code vendored; deterministic seekable HTML compositions, `Motion.md`-format
+specs, presets, headless Chromium frame capture + ffmpeg encode) applied as a
+destination page. The 1.6.0 hero backdrop film was undone in 1.6.2 (placement
+lesson: films read as noise behind hero copy); this round mounts films as
+first-class content. Everything lives under `motion/studio/`:
+
+- **Compositions** — `composition/{assembly,constellation,aurora}.html`:
+  self-contained 1280×720 canvases, deterministic (mulberry32 seed `20261205`),
+  local fonts (Pixels/Fraunces/JetBrains Mono from the app), no CDN, URL
+  variables declared in OpenMotion-style `data-composition-variables` on
+  `<html>` and overridable by query (`?wordmark= ?tagline= ?accent= ?ink=
+  ?duration=`), `window.__seek(t)` render API (`?render=1`), live wall-clock
+  preview when opened bare. Seamless loops by construction: every periodic
+  effect uses whole cycles per loop (T/2 twinkles/pulses, T drift/glow), every
+  envelope fits inside [0, T) — measured seams 0.000/0.000/0.123 |Δ|/px.
+- **`render.py`** — Playwright drives headless Chromium at 24 fps (144/192/144
+  frames per film), ffmpeg encodes H.264 CRF 22 + VP9 CRF 33 per film, plus
+  poster frames. Outputs go to `renders/` (raw copies, committed — the videos
+  are in the repo next to their source) **and** `website/public/media/motion/`
+  (the copies the site serves) in one pass; also syncs the live composition to
+  `website/public/media/motion/live/`. Re-render = both locations refresh.
+- **The page** — `app/(main)/motion/page.tsx` (server, metadata) +
+  `components/MotionFilmCard.tsx` (client: IntersectionObserver plays a film at
+  ≥50% visibility, pauses off-screen; `prefers-reduced-motion` swaps video for
+  poster) + `components/MotionLiveStudio.tsx` (client: iframes the live
+  composition from `/media/motion/live/assembly.html?wordmark=…&accent=…&duration=…`
+  — visitors remix the film through the same URL-variable convention the
+  renderer uses; reduced-motion gets the poster; control changes debounce
+  350 ms then reload the iframe). Discovery: footer Explore link only.
+- **Payload** — per film: MP4 (assembly 554 KB, constellation 340 KB, aurora
+  272 KB) + WebM (495/164/51 KB); browsers fetch one source and only for
+  films in view (`preload="metadata"`). Page route JS 1.86 kB. The live panel
+  is static HTML + canvas (fonts ~85 KB, no JS framework).
+- **Spec of record** — `motion/studio/MOTION_DESIGN.md` (brand kit, per-film
+  timing maps, invariants, replaceable inputs, review evidence) +
+  `presets/studio-default.json`. To change a film: edit its composition (or
+  URL variables), `python3 motion/studio/render.py [name]`, re-run
+  `tsc --noEmit` + `next build`.
 
 ## 5. Data layer
 

@@ -3,6 +3,49 @@
 All notable changes to tech//site are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.7.0] - 2026-12-05
+
+### Added — the Motion Studio at `/motion` (owner request: "do something creative with this skill and site")
+
+The OpenMotion method re-applied after the 1.6.2 hero-film undo — this time
+as first-class content on its own page, never a texture behind text.
+
+- **`/motion` — the studio page** (additive; no existing page touched):
+  - Three films mounted via `components/MotionFilmCard.tsx`, viewport-gated —
+    an IntersectionObserver plays a film at ≥50% visibility and pauses it
+    off-screen; `prefers-reduced-motion` swaps every video for its poster:
+    - **01 Assembly (6 s)** — the wordmark assembles from 490 pixel blocks
+      sampled off the Pixels typeface; every `//` span lit in accent.
+    - **02 Constellation (8 s)** — the 10 niche topics as a linked
+      constellation (colors from `lib/niches.ts`), mono labels, accent core.
+    - **03 Aurora (6 s)** — two accent sweeps over a twinkling dot lattice.
+  - **04 The director's cut** — `components/MotionLiveStudio.tsx`: the
+    assembly composition itself, iframed from
+    `/media/motion/live/assembly.html` and running live in the browser.
+    Visitors direct it — wordmark, accent, loop length — through the same
+    URL-variable convention the offline renderer uses. Reduced-motion users
+    get the still poster, never an animating canvas.
+  - Discoverability: a "Motion Studio" link in the footer Explore column.
+- **`motion/studio/`** — the in-repo film project (OpenMotion-style):
+  `composition/{assembly,constellation,aurora}.html` (deterministic 1280×720
+  canvases, seed 20261205, local fonts, `window.__seek(t)` seek API,
+  URL-overridable variables), `MOTION_DESIGN.md` creative spec,
+  `presets/studio-default.json` preset of record, `render.py` (Playwright
+  24 fps frame capture + ffmpeg H.264 CRF 22 / VP9 CRF 33 → raw renders in
+  `renders/`, served copies in `website/public/media/motion/`, live
+  composition sync) — raw video files committed in `renders/`, byte-identical
+  to the served copies.
+- Payload: films served per-source from `/media/motion/` (assembly 554 KB
+  MP4 / 495 KB WebM, constellation 340/164 KB, aurora 272/51 KB — browsers
+  fetch one source, and only for films in view). The page itself adds
+  1.86 kB route JS (105 kB First Load JS shared baseline).
+- QA: `tsc --noEmit` clean; clean `next build` (56 routes); `next start`
+  loopbacks — `/motion` 200, films 206, live composition 200, footer link
+  live; browser checks — films play/pause with visibility exactly, live
+  iframe reaches `__ready` (490 blocks), reduced-motion renders 4 posters
+  and no canvas, 375 px overflow-free; loop seams 0.000/0.000/0.123 |Δ|/px.
+- `package.json` 1.6.2 → 1.7.0.
+
 ## [1.6.2] - 2026-12-05
 
 ### Removed — hero background film undone (owner request: "nah doesnt look good, undo")

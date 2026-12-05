@@ -41,6 +41,11 @@ Everything else — connecting a real database, turning on the admin's AI drafti
 
 ## Core Features
 
+### Motion Studio (1.7.0, 2026-12-05)
+- **`/motion`** — three short brand films (Assembly / Constellation / Aurora) rendered frame-by-frame from deterministic HTML compositions, plus a fourth panel that runs the composition **live in your browser** — visitors remix the wordmark, accent and loop length directly
+- **OpenMotion-style project at `motion/studio/`** — compositions, `MOTION_DESIGN.md` creative spec, preset of record, and `render.py` (headless Chromium + ffmpeg) that renders to `website/public/media/motion/`; raw renders committed at `motion/studio/renders/`
+- Films play only while visible (IntersectionObserver); `prefers-reduced-motion` users get still posters
+
 ### Editorial Publication
 - **10 niches** (`lib/niches.ts`, slugs immutable): AI Tools, Programming, Android, Windows, Gadgets, Gaming, Career, Finance, Productivity, PC Hardware
 - Article pages with table of contents, code syntax highlighting, niche-specific editorial treatments
@@ -100,6 +105,13 @@ Everything else — connecting a real database, turning on the admin's AI drafti
 
 ## Project Structure
 ```
+motion/studio/            ← /motion film studio (OpenMotion-style project:
+├── composition/           assembly / constellation / aurora — deterministic
+│                          HTML canvases + fonts, no CDN
+├── MOTION_DESIGN.md       creative spec: timing maps, invariants, presets
+├── presets/               preset of record for the shipped renders
+├── renders/               raw renders committed in-repo (mp4 + webm + poster)
+└── render.py              headless Chromium + ffmpeg → website/public/media/motion/
 website/
 ├── app/
 │   ├── (main)/           ← public site chrome (Header, Footer)
@@ -137,6 +149,7 @@ website/
 ├── content/
 │   ├── articles/         ← 11 seed articles (markdown)
 │   └── seed-posts.ts     ← local demo data
+├── public/media/motion/  ← studio films (mp4 + webm + poster) + live composition
 ├── scripts/hash-password.mjs, gen-version.mjs
 ├── supabase/schema.sql   ← DB schema source of truth (20 tables)
 ├── middleware.ts         ← Supabase session refresh
@@ -150,6 +163,12 @@ npm run dev      # dev server (port 3000)
 npm run build    # production build (log to a file — don't pipe through head)
 npm run start    # run production build
 npm run lint     # ESLint
+
+# motion studio films (requires playwright + ffmpeg)
+cd ../motion/studio
+python3 render.py             # all films: mp4 + webm + posters + live sync
+python3 render.py aurora      # one film
+python3 render.py --live-only # re-sync the live composition copy
 ```
 
 ## Environment Variables

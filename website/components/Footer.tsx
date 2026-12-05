@@ -68,6 +68,7 @@ export async function Footer() {
               { href: '/library', label: 'Library' },
               { href: '/dashboard', label: 'Dashboard' },
               { href: '/write', label: 'Write' },
+              { href: '/motion', label: 'Motion Studio' },
               { href: '/onboarding', label: 'Get Started' },
             ].map((l) => (
               <li key={l.href}>

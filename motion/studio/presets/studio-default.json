@@ -1,0 +1,85 @@
+{
+  "name": "studio-default",
+  "description": "Preset of record for the /motion studio films as rendered to website/public/media/motion/ on 2026-12-05 (changelog 1.7.0).",
+  "films": {
+    "assembly": {
+      "composition": "composition/assembly.html",
+      "variables": {
+        "wordmark": "tech//site",
+        "tagline": "practical answers, not filler",
+        "accent": "#7aa2ff",
+        "ink": "#f1f2f6",
+        "duration": 6
+      },
+      "render": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "seed": 20261205,
+        "frames": 144,
+        "poster_at": 3.4,
+        "outputs": [
+          { "file": "renders/assembly.mp4", "codec": "h264", "crf": 22 },
+          { "file": "renders/assembly.webm", "codec": "vp9", "crf": 33 }
+        ]
+      }
+    },
+    "constellation": {
+      "composition": "composition/constellation.html",
+      "variables": {
+        "accent": "#7aa2ff",
+        "ink": "#f1f2f6",
+        "duration": 8
+      },
+      "render": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "seed": 20261205,
+        "frames": 192,
+        "poster_at": 4.6,
+        "outputs": [
+          { "file": "renders/constellation.mp4", "codec": "h264", "crf": 22 },
+          { "file": "renders/constellation.webm", "codec": "vp9", "crf": 33 }
+        ]
+      }
+    },
+    "aurora": {
+      "composition": "composition/aurora.html",
+      "variables": {
+        "accent": "#7aa2ff",
+        "ink": "#f1f2f6",
+        "duration": 6
+      },
+      "render": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "seed": 20261205,
+        "frames": 144,
+        "poster_at": 1.7,
+        "outputs": [
+          { "file": "renders/aurora.mp4", "codec": "h264", "crf": 22 },
+          { "file": "renders/aurora.webm", "codec": "vp9", "crf": 33 }
+        ]
+      }
+    }
+  },
+  "live_panel": {
+    "serves": "composition/assembly.html",
+    "at": "website/public/media/motion/live/assembly.html",
+    "note": "The /motion live panel iframes this composition with URL variables (?wordmark= ?accent= ?duration=) — same convention the renderer uses."
+  },
+  "niches": [
+    { "label": "ai", "color": "#4F7DFF" },
+    { "label": "code", "color": "#10B981" },
+    { "label": "android", "color": "#84CC16" },
+    { "label": "windows", "color": "#06B6D4" },
+    { "label": "gadgets", "color": "#F59E0B" },
+    { "label": "gaming", "color": "#EF4444" },
+    { "label": "career", "color": "#8B5CF6" },
+    { "label": "finance", "color": "#14B8A6" },
+    { "label": "productivity", "color": "#EC4899" },
+    { "label": "hardware", "color": "#FF6B35" }
+  ]
+}
