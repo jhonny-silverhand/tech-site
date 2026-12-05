@@ -1,6 +1,6 @@
 # Technical Documentation — tech//site
 
-**Updated:** 2026-12-04 · **Repo state:** `main` @ 1.6.0 (hero background film built with the OpenMotion method; 1.5.0 reader features intact; v2 skin untouched) · **Live:** https://tech-site-new.vercel.app/
+**Updated:** 2026-12-05 · **Repo state:** `main` @ 1.6.2 (hero background film undone after owner review; 1.5.0 reader features intact; v2 skin untouched) · **Live:** https://tech-site-new.vercel.app/
 
 ## 1. What this is
 
@@ -18,8 +18,7 @@ tech-site/
 │   ├── supabase/schema.sql   ← DB source of truth (20 tables, idempotent)
 │   ├── docs/                 ← environment.md, design-liquid-glass.md
 │   ├── scripts/              ← gen-version.mjs, hash-password.mjs
-│   └── public/               ← fonts/Pixels.ttf, theme cats, showcase/, media/ (hero film), version.json
-├── motion/hero-intro/        ← hero background film project (OpenMotion-style; see §4a)
+│   └── public/               ← fonts/Pixels.ttf, theme cats, showcase/, version.json
 ├── Guides/                   ← setup walkthroughs (00–04) + legacy SQL (v4.0 era)
 ├── marketing-page/           ← static marketing HTML + Pixels font (also at /showcase)
 ├── design-research/          ← 3.0 editorial design research
@@ -65,52 +64,17 @@ Scripts (`website/package.json`): `dev` (wipes `.next`, then `next dev --turbopa
 - `recordView` (reading history) is fire-and-forget.
 - Session notes report: clean build of 55 routes (1.5.0), ~103 kB shared First Load JS.
 
-## 4a. Motion subsystem — hero background film (1.6.0, 2026-12-04)
+## 4a. Motion subsystem — hero background film (1.6.0, 2026-12-04 → undone in 1.6.2, 2026-12-05)
 
-Built to learn **OpenMotion** (`github.com/nexu-io/openmotion`): an open-source
-agentic video studio whose method is (a) videos authored as deterministic,
-seekable HTML/CSS/JS compositions at a fixed canvas, (b) a `Motion.md`-format
-creative spec (`MOTION_DESIGN.md`) as the contract — brand kit, timing map,
-invariants, replaceable inputs, review evidence, (c) headless-browser frame
-capture + ffmpeg encode, (d) presets recording shipped values. No OpenMotion
-code is vendored; only these conventions are followed.
-
-- **`motion/hero-intro/composition/index.html`** — self-contained 1920×1080
-  canvas, 12 s loop. Deterministic: every value derives from mulberry32 seed
-  `20261204`. Composition variables overridable by URL (`?wordmark=`,
-  `?tagline=`, `?accent=`, `?ink=`, `?duration=`) and declared in the
-  OpenMotion-style `data-composition-variables` attribute on `<html>`.
-  `window.__seek(t)` renders one frame deterministically (render mode,
-  `?render=1`); without it the page runs a live wall-clock preview.
-  Fonts are local (`assets/fonts/` — Pixels, Fraunces, JetBrains Mono copied
-  from the app); no CDN requests.
-- **Seamless loop by construction:** every periodic effect (dot twinkle 6 s,
-  node pulse 3 s, drift 12 s, glow breath 12 s) uses whole cycles per 12 s,
-  and every envelope (wordmark assemble/dissolve, node/edge/label in/out) is
-  a one-shot ramp fully inside [0, T). Frame 288 ≡ frame 0 (measured mean
-  |Δ|/px = 0.078).
-- **`render.py`** — Playwright drives headless Chromium through
-  `window.__seek(t)` at 24 fps (288 frames, JPEG q92), ffmpeg encodes
-  `hero-intro.mp4` (libx264, crf 23, yuv420p, +faststart; 1.09 MB) and
-  `hero-intro.webm` (libvpx-vp9, crf 34; 0.81 MB); poster from t=6.15 s.
-  Outputs land in `website/public/media/`. The raw render outputs are also
-  committed in-repo at `motion/hero-intro/renders/` (1.6.1, owner request
-  "push the raw videos on github too") — byte-identical copies kept next to
-  the film's creative source; re-renders must refresh both locations.
-- **`components/HeroBackdropVideo.tsx`** (client) — muted/loop/playsInline
-  `<video>` (WebM → MP4 sources, `preload="metadata"`, poster), opacity 0.46
-  light / 0.62 dark, behind two gradient scrims hardcoding the hero section
-  backgrounds (`#ffffff` light, `#09090B` dark = Tailwind `void`) so the film
-  blends into both skins without CSS-var alpha utilities (Tailwind 3.4
-  silently drops `bg-paper/95`-style classes for var colors — known trap,
-  also latent in `SiteToast.tsx`). `prefers-reduced-motion: reduce` → pause +
-  remove autoplay (poster only). `aria-hidden`, `pointer-events-none`.
-  Mounted as the first child of the hero `<section>` in `app/(main)/page.tsx`.
-- Payload: ~1.9 MB total media (browsers fetch only the first source they
-  support); video adds no JS bundle weight beyond the tiny client component.
-- To change the film: edit the composition (or its URL variables), run
-  `python3 motion/hero-intro/render.py`, then rebuild the site. The preset of
-  record is `motion/hero-intro/presets/techsite-default.json`.
+Removed after owner review ("nah doesnt look good, undo"): the
+`HeroBackdropVideo` component and its hero mount, `website/public/media/hero-intro.*`,
+and the `motion/hero-intro/` OpenMotion-style project are deleted; the homepage
+hero is back to the exact pre-film markup. What survives from that round: the
+learned **OpenMotion** conventions (`github.com/nexu-io/openmotion` —
+deterministic seekable HTML compositions, `Motion.md`-format specs, presets as
+shipped-values records, headless Chromium frame capture + ffmpeg encode, no
+code vendored) and the build-discipline rule recorded in §"Build discipline"
+(never pipe `npm run build` through `head`).
 
 ## 5. Data layer
 

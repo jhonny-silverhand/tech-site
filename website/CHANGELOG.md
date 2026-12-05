@@ -3,6 +3,18 @@
 All notable changes to tech//site are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.6.2] - 2026-12-05
+
+### Removed — hero background film undone (owner request: "nah doesnt look good, undo")
+
+- After owner review, the 1.6.0 hero background film is fully removed: the
+  `HeroBackdropVideo` component and its hero mount, the shipped assets
+  (`website/public/media/hero-intro.*`), and the whole `motion/hero-intro/`
+  OpenMotion-style film project — including the 1.6.1 raw renders — are
+  deleted. The homepage hero is back to the exact pre-film markup; nothing
+  else was touched. History keeps 1.6.0/1.6.1.
+- `package.json` 1.6.1 → 1.6.2.
+
 ## [1.6.1] - 2026-12-04
 
 ### Added — raw render outputs committed in-repo (owner request: "push the raw videos on github too")
