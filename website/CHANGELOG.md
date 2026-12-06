@@ -3,6 +3,45 @@
 All notable changes to tech//site are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.8.1] - 2026-12-06
+
+### Added — real-data seed for Supabase (owner request: "give me bigass script that will add a lot more data on my site, like real data not any bs")
+
+`website/supabase/seed-real-data-2026-12.sql` — a single, non-destructive,
+re-runnable SQL script for the Supabase SQL editor (a copy ships in
+`download/tech-site-seed-data-2026-12-06.sql`). No app code changed.
+
+- **46 published posts** across all 10 niches: the 11 seed articles already
+  shipped in fallback mode, plus **35 new, December-2026-current articles**
+  (5 ai, 5 programming, 3 android, 3 windows, 4 gadgets, 3 gaming, 3 career,
+  3 finance, 3 productivity, and the site's **first 3 pc-hardware posts**);
+  20,458 words total, real markdown with code blocks, real December street
+  prices and release facts (researched, not invented).
+- **8 author personas** (the 6 existing bylines + 2 new: Kabir Anand,
+  Ananya Rao) — `auth.users` + `profiles` rows so author pages, author_id
+  links and follow counts work; throwaway passwords nobody knows.
+- **14 real comments** from the personas across the new articles.
+- **Real catalog**: 4 product categories, 5 Indian retailers (Amazon India,
+  Flipkart, Croma, MD Computers, Vedant Computers), 14 current products
+  (iPhone 17, Pixel 10, Redmi Note 15 Pro, iQOO Z11xa, MacBook Air M4,
+  IdeaPad Slim 3, OnePlus Buds 4, Sony WF-C710N, RTX 5060/5070, 9800X3D,
+  9600X, 990 Pro, JBL Tune Flex 2) with 72 specs and 23 December-6 street
+  prices in INR — every price anchored to a current listing.
+- **5 buying guides with 12 product picks** wired to the catalog.
+- **Non-destructive by construction**: fixed `uuid5` ids + `ON CONFLICT DO
+  NOTHING` / `NOT EXISTS` guards everywhere; no DROP/DELETE/TRUNCATE in the
+  file; existing rows always win on slug collisions (and their relations
+  are never decorated); the only UPDATE fixes placeholder
+  `user_xxxxxxxx` profiles the trigger creates for the seed's own UUIDs.
+- **Deliberately NOT seeded**: per-user tables (bookmarks, history, queues,
+  collections, follows, highlights, notes, wishlists) — engagement data is
+  real users', not fabricated.
+- **Validated on real Postgres** (pgserver 16.2): schema.sql + seed apply
+  cleanly; a second run adds zero rows; planted sentinel rows (colliding
+  post/product slugs, a real user) survive untouched and undecorated;
+  site-style joins (guide → picks → products → prices, author pages)
+  resolve correctly.
+
 ## [1.8.0] - 2026-12-06
 
 ### Added — the director's console completed (owner review of 1.7.0: "yo thats not fully implemented, do it")

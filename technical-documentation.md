@@ -1,6 +1,6 @@
 # Technical Documentation — tech//site
 
-**Updated:** 2026-12-06 · **Repo state:** `main` @ 1.8.0 (Motion Studio at /motion with the completed director's console; hero film undone 1.6.2; 1.5.0 reader features intact; v2 skin untouched) · **Live:** https://tech-site-new.vercel.app/
+**Updated:** 2026-12-06 · **Repo state:** `main` @ 1.8.1 (real-data Supabase seed SQL; 1.8.0 Motion Studio /motion with the completed director's console; hero film undone 1.6.2; 1.5.0 reader features intact; v2 skin untouched) · **Live:** https://tech-site-new.vercel.app/
 
 ## 1. What this is
 
@@ -119,7 +119,7 @@ first-class content. Everything lives under `motion/studio/`:
 
 ## 5. Data layer
 
-- **Dual mode:** every content function checks `isSupabaseConfigured()` (`lib/supabase/config.ts`) — Supabase first, local seed fallback (`content/seed-posts.ts` + `content/articles/*.md`) when unconfigured. Public site works with zero setup.
+- **Dual mode:** every content function checks `isSupabaseConfigured()` (`lib/supabase/config.ts`) — Supabase first, local seed fallback (`content/seed-posts.ts` + `content/articles/*.md`) when unconfigured. Public site works with zero setup. **Real-data seed (1.8.1):** `supabase/seed-real-data-2026-12.sql` — non-destructive, re-runnable SQL for the editor: 46 posts, 8 author personas (`auth.users` + `profiles`), comments, full product catalog with December-2026 INR street prices, and 5 buying guides; fixed uuid5 ids + `ON CONFLICT` everywhere, validated on real Postgres (double-run idempotent, colliding-slug sentinels untouched).
 - **Schema:** `website/supabase/schema.sql` is the source of truth — 20 tables: `profiles, posts, bookmarks, reading_history, reading_queue, collections, collection_posts, comments, author_follows, topic_follows, highlights, private_notes, product_categories, products, product_specs, retailers, product_retailers, wishlists, buying_guides, buying_guide_recommendations`. Idempotent (safe to re-run). RLS on all user data; `posts.featured` boolean exists in schema and app (`getFeaturedPosts`). `handle_new_user` trigger auto-creates `user_xxxxxxxx` usernames on signup.
 - **Guides/sql/** holds the legacy v4.0-era SQL (schema history, seeds, scraped-products, pc-components) — reference only, not the current schema.
 - **Storage:** bucket `post-images` (public) for admin cover uploads.
