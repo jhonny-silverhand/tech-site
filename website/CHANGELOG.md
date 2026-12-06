@@ -3,6 +3,42 @@
 All notable changes to tech//site are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.8.0] - 2026-12-06
+
+### Added — the director's console completed (owner review of 1.7.0: "yo thats not fully implemented, do it")
+
+The 1.7.0 console only exposed 3 of assembly's 5 declared variables and could
+direct one of the three films; cuts couldn't be kept. Completed:
+
+- **Every film is now directable live, not just assembly** — a film switcher
+  (01 Assembly / 02 Constellation / 03 Aurora tabs) picks which composition
+  the console iframes; `render.py --live-only` now serves all three
+  compositions at `/media/motion/live/`.
+- **Full variable coverage** — the console exposes every variable each
+  composition declares in its `data-composition-variables`: wordmark +
+  tagline + accent + ink + loop for assembly; accent + ink + loop for the
+  texture films (previously tagline and ink were missing).
+- **Shareable cuts** — `copy link` produces
+  `/motion?film=&wordmark=&tagline=&accent=&ink=&duration=` and the page
+  re-applies the cut server-side (sanitized: film whitelist, 14/48-char
+  lengths, `#rrggbb` validation, per-film duration options), so a shared
+  link reproduces the exact cut verbatim. Clipboard API with a legacy
+  `execCommand` fallback.
+- **Guards**: an emptied wordmark falls back to the brand default (the film
+  is never blank), an empty tagline draws none (minimal cut), and switching
+  to a film whose options don't include the current loop length resets it
+  to that film's default.
+- `/motion` becomes a dynamic route (ƒ) to read `searchParams`; 2.91 kB
+  route JS, 106 kB First Load JS.
+- QA: `tsc --noEmit` clean; clean build (56 routes); loopbacks — all three
+  live compositions + fonts 200/206; browser-verified: tab switching
+  remounts each composition (490 blocks / 10 nodes + 13 edges / 299 dots
+  live), `omkar//dev` re-blocks to 589 live, clipboard returns the exact
+  cut URL and the shared link reproduces it, bogus params sanitize to
+  defaults, reduced-motion poster follows the selected film, 375 px
+  overflow-free before and after typing, zero console errors.
+- `package.json` 1.7.0 → 1.8.0.
+
 ## [1.7.0] - 2026-12-05
 
 ### Added — the Motion Studio at `/motion` (owner request: "do something creative with this skill and site")

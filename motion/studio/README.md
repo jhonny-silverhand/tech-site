@@ -14,12 +14,12 @@ timing maps, invariants, replaceable inputs and review evidence live there.
 
 | Path | Role |
 | --- | --- |
-| `composition/assembly.html` | Film 01: the wordmark assembles from pixel blocks sampled off the Pixels typeface (remixable: `?wordmark= ?tagline= ?accent= ?ink= ?duration=`). Also the film served live at `/media/motion/live/assembly.html`. |
-| `composition/constellation.html` | Film 02: the 10 niche topics as a linked constellation with mono labels. |
-| `composition/aurora.html` | Film 03: two accent sweeps over a twinkling dot lattice — the texture loop. |
+| `composition/assembly.html` | Film 01: the wordmark assembles from pixel blocks sampled off the Pixels typeface (variables: `?wordmark= ?tagline= ?accent= ?ink= ?duration=`). |
+| `composition/constellation.html` | Film 02: the 10 niche topics as a linked constellation with mono labels (variables: `?accent= ?ink= ?duration=`). |
+| `composition/aurora.html` | Film 03: two accent sweeps over a twinkling dot lattice — the texture loop (variables: `?accent= ?ink= ?duration=`). |
 | `composition/assets/fonts/` | Pixels, Fraunces, JetBrains Mono (copied from the website app). |
 | `presets/studio-default.json` | Preset of record for the shipped renders. |
-| `render.py` | Frame capture (Playwright/Chromium) + encode (ffmpeg) → `renders/` + `website/public/media/motion/` + the live copy. |
+| `render.py` | Frame capture (Playwright/Chromium) + encode (ffmpeg) → `renders/` + `website/public/media/motion/` + the live copies of all three compositions. |
 | `renders/` | Raw render outputs committed in-repo (mp4 + webm + poster per film), byte-identical to the shipped copies. |
 | → `website/public/media/motion/` | Rendered outputs consumed by the /motion page. |
 
@@ -40,11 +40,17 @@ re-render, then re-run the site checks (`tsc --noEmit`, `next build`).
 A re-render overwrites `website/public/media/motion/*` **and** refreshes
 `renders/` in the same pass — both stay in sync automatically.
 
-## The live panel
+## The live console
 
-The /motion page's fourth panel iframes the assembly composition directly
-(`/media/motion/live/assembly.html?wordmark=…&accent=…&duration=…`), so
-visitors can direct their own cut with the same URL-variable convention the
-offline renderer uses. `prefers-reduced-motion` visitors get the still poster
+The /motion page's fourth panel (since 1.8.0, the **director's console**) is
+not a video: it iframes the compositions themselves, live, from
+`/media/motion/live/` — a film switcher (01 Assembly / 02 Constellation /
+03 Aurora) picks which composition runs, and the control strip exposes every
+variable each composition declares (`?wordmark= ?tagline= ?accent= ?ink=
+?duration=` for assembly; `?accent= ?ink= ?duration=` for the texture
+films) — the same URL-variable convention the offline renderer drives.
+Cuts are shareable: the page reads `?film=&wordmark=&tagline=&accent=&ink=
+&duration=` and the "copy link" button produces that exact URL.
+`prefers-reduced-motion` visitors get the selected film's still poster
 instead of an animating canvas, and the gallery films pause when out of the
 viewport (IntersectionObserver in `components/MotionFilmCard.tsx`).

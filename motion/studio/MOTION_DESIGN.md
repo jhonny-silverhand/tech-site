@@ -77,8 +77,24 @@ drift. No text, no beats to read — a quiet field that loops forever.
 Declared on each composition's `data-composition-variables` attribute and
 overridable by URL query: `?wordmark= ?tagline= ?accent= ?ink= ?duration=`
 (assembly), `?accent= ?ink= ?duration=` (constellation, aurora). The
-`/motion` live panel drives the same URL variables — the remix surface and
-the render surface are one system.
+`/motion` director's console drives the same URL variables — the remix
+surface and the render surface are one system.
+
+## Live console (1.8.0, 2026-12-06)
+
+All three compositions are served live at
+`website/public/media/motion/live/` (`render.py --live-only` re-syncs them),
+and `components/MotionLiveStudio.tsx` exposes **every** declared variable per
+film — wordmark + tagline + accent + ink + loop for assembly; accent + ink +
+loop for the texture films — plus:
+
+- a film switcher (01/02/03 tabs; one iframe at a time);
+- guards: an empty wordmark falls back to the default (the film is never
+  blank), an empty tagline simply draws none, an invalid duration for the
+  newly selected film resets to that film's default;
+- shareable cuts: the page reads `?film=&wordmark=&tagline=&accent=&ink=
+  &duration=` (sanitized server-side in `page.tsx`) and "copy link" produces
+  exactly that URL — a shared link reproduces the cut verbatim.
 
 ## Review evidence (2026-12-05)
 
@@ -92,3 +108,18 @@ the render surface are one system.
   589 blocks with the `//` span in the custom accent.
 - Encoded films verified with ffprobe: h264/vp9, 1280×720, 24 fps, exact
   6.000/8.000/6.000 s durations.
+
+## Review evidence — live console (2026-12-06, 1.8.0)
+
+- Browser-verified end-to-end: switch to constellation → 10 nodes / 13 edges
+  live in the iframe; switch to aurora → 299 dots / 42 motes; text inputs
+  hide for texture films; wordmark `omkar//dev` + custom tagline re-block the
+  live assembly to 589 blocks; an emptied wordmark falls back to the default
+  (490 blocks).
+- Copy link → clipboard holds `/motion?film=…&wordmark=…&accent=…&ink=…&duration=…`;
+  opening that URL reproduces the exact cut (tab selected, film meta matching).
+- Bogus URL params (`film=bogus`, empty wordmark, `accent=zzz`, `duration=99`)
+  sanitize back to the defaults server-side.
+- Reduced motion: the poster follows the selected film (assembly →
+  constellation poster on tab switch). 375 px: no horizontal overflow before
+  or after typing. Zero console errors.

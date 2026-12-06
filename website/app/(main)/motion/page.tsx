@@ -1,14 +1,50 @@
 import type { Metadata } from 'next';
 import { MotionFilmCard } from '@/components/MotionFilmCard';
-import { MotionLiveStudio } from '@/components/MotionLiveStudio';
+import { MotionLiveStudio, type LiveStudioInitial } from '@/components/MotionLiveStudio';
 
 export const metadata: Metadata = {
   title: 'Motion Studio',
   description:
-    'Short tech//site brand films — rendered frame by frame from deterministic HTML compositions, plus one running live in your browser that you can direct.',
+    'Short tech//site brand films — rendered frame by frame from deterministic HTML compositions, and all three directable live in your browser.',
 };
 
-export default function MotionStudioPage() {
+/* ?film=&wordmark=&tagline=&accent=&ink=&duration= — sanitized shareable cuts */
+const FILM_IDS = ['assembly', 'constellation', 'aurora'] as const;
+const FILM_DURATIONS: Record<string, string[]> = {
+  assembly: ['4', '6', '8', '10'],
+  constellation: ['6', '8', '10', '12'],
+  aurora: ['4', '6', '8', '10'],
+};
+
+function sanitizeParams(sp: Record<string, string | string[] | undefined>): LiveStudioInitial {
+  const one = (k: string) => {
+    const v = sp[k];
+    return Array.isArray(v) ? v[0] : v;
+  };
+  const filmRaw = one('film');
+  const film = FILM_IDS.find((f) => f === filmRaw);
+  const hex = (k: string, fallback?: string) => {
+    const v = one(k);
+    return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : fallback;
+  };
+  const durationRaw = one('duration');
+  return {
+    film,
+    wordmark: one('wordmark')?.slice(0, 14),
+    tagline: one('tagline')?.slice(0, 48),
+    accent: hex('accent'),
+    ink: hex('ink'),
+    duration: film && FILM_DURATIONS[film].includes(durationRaw ?? '') ? durationRaw : undefined,
+  };
+}
+
+export default async function MotionStudioPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const initial = sanitizeParams(await searchParams);
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <header>
@@ -17,8 +53,9 @@ export default function MotionStudioPage() {
           How <span className="font-pixel text-[0.82em]">tech//site</span> moves
         </h1>
         <p className="t-dek mt-4 max-w-2xl text-[21px] text-muted dark:text-zinc-400">
-          Three short brand films, every frame computed — no stock footage, no runtime video calls. The fourth panel is
-          not a video at all: it is a composition running live in your browser, and you can direct it.
+          Three short brand films, every frame computed — no stock footage, no runtime video calls. And they are not
+          sealed videos: the console below runs the compositions live in your browser — pick a film, direct it, share
+          your cut.
         </p>
       </header>
 
@@ -54,12 +91,12 @@ export default function MotionStudioPage() {
         </div>
       </section>
 
-      <section aria-label="Live composition" className="mt-12">
+      <section aria-label="Director's console" className="mt-12">
         <div className="mb-5">
-          <p className="eyebrow">04 · live · the director&rsquo;s cut</p>
+          <p className="eyebrow">04 · live · the director&rsquo;s console</p>
           <h2 className="t-section mt-1 text-[22px] sm:text-2xl">Not a video — running right now</h2>
         </div>
-        <MotionLiveStudio />
+        <MotionLiveStudio initial={initial} />
       </section>
 
       <section className="mt-12 rounded-xl border border-line bg-paper-2 p-6 dark:bg-void sm:p-8">

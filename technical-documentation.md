@@ -1,6 +1,6 @@
 # Technical Documentation — tech//site
 
-**Updated:** 2026-12-05 · **Repo state:** `main` @ 1.7.0 (Motion Studio at /motion; hero film undone 1.6.2; 1.5.0 reader features intact; v2 skin untouched) · **Live:** https://tech-site-new.vercel.app/
+**Updated:** 2026-12-06 · **Repo state:** `main` @ 1.8.0 (Motion Studio at /motion with the completed director's console; hero film undone 1.6.2; 1.5.0 reader features intact; v2 skin untouched) · **Live:** https://tech-site-new.vercel.app/
 
 ## 1. What this is
 
@@ -87,20 +87,30 @@ first-class content. Everything lives under `motion/studio/`:
   frames per film), ffmpeg encodes H.264 CRF 22 + VP9 CRF 33 per film, plus
   poster frames. Outputs go to `renders/` (raw copies, committed — the videos
   are in the repo next to their source) **and** `website/public/media/motion/`
-  (the copies the site serves) in one pass; also syncs the live composition to
-  `website/public/media/motion/live/`. Re-render = both locations refresh.
-- **The page** — `app/(main)/motion/page.tsx` (server, metadata) +
-  `components/MotionFilmCard.tsx` (client: IntersectionObserver plays a film at
-  ≥50% visibility, pauses off-screen; `prefers-reduced-motion` swaps video for
-  poster) + `components/MotionLiveStudio.tsx` (client: iframes the live
-  composition from `/media/motion/live/assembly.html?wordmark=…&accent=…&duration=…`
-  — visitors remix the film through the same URL-variable convention the
-  renderer uses; reduced-motion gets the poster; control changes debounce
-  350 ms then reload the iframe). Discovery: footer Explore link only.
+  (the copies the site serves) in one pass; `sync_live()` (also
+  `--live-only`) serves **all three** compositions live at
+  `website/public/media/motion/live/`. Re-render = every location refreshes.
+- **The page** — `app/(main)/motion/page.tsx` (server; dynamic ƒ since 1.8.0 —
+  reads `searchParams`, sanitizes the shared cut — film whitelist, 14/48-char
+  caps, `#rrggbb` validation, per-film duration options — and prefetches the
+  console) + `components/MotionFilmCard.tsx` (client: IntersectionObserver
+  plays a film at ≥50% visibility, pauses off-screen;
+  `prefers-reduced-motion` swaps video for poster) +
+  `components/MotionLiveStudio.tsx` — the **director's console** (completed
+  1.8.0): a film switcher (01/02/03 tabs) picks which live composition the
+  single iframe runs, every declared variable per film is exposed (wordmark +
+  tagline + accent + ink + loop for assembly; accent + ink + loop for the
+  texture films), `copy link` emits
+  `/motion?film=&wordmark=&tagline=&accent=&ink=&duration=` (Clipboard API with
+  a legacy `execCommand` fallback), guards: empty wordmark → brand default,
+  empty tagline → none, invalid loop for the newly selected film → its
+  default; reduced-motion gets the selected film's poster; control changes
+  debounce 350 ms then reload the iframe. Discovery: footer Explore link only.
 - **Payload** — per film: MP4 (assembly 554 KB, constellation 340 KB, aurora
   272 KB) + WebM (495/164/51 KB); browsers fetch one source and only for
-  films in view (`preload="metadata"`). Page route JS 1.86 kB. The live panel
-  is static HTML + canvas (fonts ~85 KB, no JS framework).
+  films in view (`preload="metadata"`). Page route JS 2.91 kB (dynamic). The
+  live console is static HTML + canvas per selected film (fonts ~85 KB, no JS
+  framework), one iframe at a time.
 - **Spec of record** — `motion/studio/MOTION_DESIGN.md` (brand kit, per-film
   timing maps, invariants, replaceable inputs, review evidence) +
   `presets/studio-default.json`. To change a film: edit its composition (or

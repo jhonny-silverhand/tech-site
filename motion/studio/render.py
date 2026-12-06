@@ -104,13 +104,14 @@ def encode(name: str) -> None:
 
 
 def sync_live() -> None:
-    """Serve the assembly composition itself as the live, remixable panel."""
+    """Serve every composition live — the /motion console directs any film."""
     live = MEDIA / 'live'
     (live / 'assets' / 'fonts').mkdir(parents=True, exist_ok=True)
-    shutil.copy(COMP / 'assembly.html', live / 'assembly.html')
+    for name in FILMS:
+        shutil.copy(COMP / f'{name}.html', live / f'{name}.html')
     for font in (COMP / 'assets' / 'fonts').iterdir():
         shutil.copy(font, live / 'assets' / 'fonts' / font.name)
-    print(f'  live composition -> public/media/motion/live/assembly.html')
+    print(f'  live compositions ({", ".join(FILMS)}) -> public/media/motion/live/')
 
 
 def main() -> None:

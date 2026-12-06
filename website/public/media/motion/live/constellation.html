@@ -1,0 +1,283 @@
+<!doctype html>
+<!--
+  tech//site motion studio — "constellation" film
+  OpenMotion-style composition: deterministic, seekable, self-contained (no CDN).
+  Render: motion/studio/render.py (headless Chromium frame capture + ffmpeg).
+-->
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"accent","type":"color","label":"Accent (core, glow)","default":"#7aa2ff"},
+    {"id":"ink","type":"color","label":"Ink (labels, edges)","default":"#f1f2f6"},
+    {"id":"duration","type":"number","label":"Loop duration (s)","default":8,"min":6,"max":14,"step":0.5,"description":"All periodic motion uses cycles that are exact divisors of the loop, so frame 0 and frame N are identical."}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <title>tech//site studio — constellation</title>
+    <style>
+      @font-face {
+        font-family: 'JetBrains Mono Var';
+        src: url('assets/fonts/jetbrains-mono.woff2') format('woff2');
+        font-weight: 100 800;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #0b0e17;
+      }
+      #c { position: absolute; inset: 0; width: 1280px; height: 720px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="c" width="1280" height="720"></canvas>
+    <script>
+      'use strict';
+
+      /* ------------------------------------------------------------------ */
+      /* Composition variables — defaults overridable via URL ?k=v params  */
+      /* ------------------------------------------------------------------ */
+      const V = Object.assign(
+        {
+          accent: '#7aa2ff',
+          ink: '#f1f2f6',
+          duration: 8,
+        },
+        Object.fromEntries(new URLSearchParams(location.search))
+      );
+
+      const T = +V.duration;      // loop length, seconds
+      const W = 1280, H = 720;
+      const CX = W / 2, CY = H / 2;
+
+      /* site niche palette — 10 topics, colors lifted from website/lib/niches.ts */
+      const NICHES = [
+        { label: 'ai',          color: '#4F7DFF' },
+        { label: 'code',        color: '#10B981' },
+        { label: 'android',     color: '#84CC16' },
+        { label: 'windows',     color: '#06B6D4' },
+        { label: 'gadgets',     color: '#F59E0B' },
+        { label: 'gaming',      color: '#EF4444' },
+        { label: 'career',      color: '#8B5CF6' },
+        { label: 'finance',     color: '#14B8A6' },
+        { label: 'productivity', color: '#EC4899' },
+        { label: 'hardware',    color: '#FF6B35' },
+      ];
+
+      /* ------------------------------------------------------------------ */
+      /* Deterministic PRNG — every visual decision is reproducible           */
+      /* ------------------------------------------------------------------ */
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rng = mulberry32(20261205);
+
+      /* ------------------------------------------------------------------ */
+      /* Easing + envelopes                                                   */
+      /* ------------------------------------------------------------------ */
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const win = (t, t0, t1) => clamp01((t - t0) / (t1 - t0));           // linear ramp
+      const eoQuint = (t) => 1 - Math.pow(1 - t, 5);                       // settle fast
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const hexRGB = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+      function hexA(h, a) {
+        const [r, g, b] = hexRGB(h);
+        return `rgba(${r} ${g} ${b} / ${a})`;
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Beat map (seconds) — invariants documented in ../MOTION_DESIGN.md    */
+      /* ------------------------------------------------------------------ */
+      const B = {
+        nodeIn: 0.15,
+        nodeStagger: 0.11,
+        nodeDur: 0.50,
+        ringAt: 0.42,
+        edgeIn: 1.10,
+        edgeStagger: 0.09,
+        edgeDur: 0.65,
+        labelIn: [1.90, 2.90],
+        nodeOut: [T - 1.10, T - 0.15],
+        edgeOut: [T - 1.40, T - 0.50],
+        labelOut: [T - 1.50, T - 0.70],
+        pulse: T / 2,      // s per node pulse cycle — divides the default 8 s loop
+        drift: T,          // drift path period — one cycle per loop
+        glowCycle: T,      // core glow breath — one cycle per loop
+      };
+
+      /* ------------------------------------------------------------------ */
+      /* Scene graph                                                          */
+      /* ------------------------------------------------------------------ */
+      const nodes = NICHES.map((n, i) => {
+        const th = i * 2.399963 + 0.55 + rng() * 0.5;
+        const r = 150 + rng() * 185;
+        return {
+          label: n.label,
+          color: n.color,
+          x: CX + Math.cos(th) * r * 1.65,
+          y: CY + Math.sin(th) * r * 0.92,
+          drift: { ax: 9 + rng() * 15, ay: 7 + rng() * 11, px: rng() * Math.PI * 2, py: rng() * Math.PI * 2 },
+          pulse: rng() * Math.PI * 2,
+          seed: rng(),
+        };
+      });
+
+      /* edges: 2 nearest neighbours per node, deduped */
+      const edgeSet = new Set();
+      const edges = [];
+      nodes.forEach((a, i) => {
+        const near = nodes
+          .map((b, j) => ({ j, d: Math.hypot(a.x - b.x, a.y - b.y) }))
+          .filter((o) => o.j !== i)
+          .sort((p, q) => p.d - q.d)
+          .slice(0, 2);
+        near.forEach(({ j }) => {
+          const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+          if (!edgeSet.has(key)) {
+            edgeSet.add(key);
+            edges.push({ a: i, b: j, seed: rng() });
+          }
+        });
+      });
+
+      /* ------------------------------------------------------------------ */
+      /* Draw one deterministic frame at time t ∈ [0, T)                     */
+      /* ------------------------------------------------------------------ */
+      const cv = document.getElementById('c');
+      const ctx = cv.getContext('2d');
+      const ACC = V.accent, INK = V.ink;
+
+      function draw(t) {
+        /* base — deep blue-charcoal wash */
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#0b0e17');
+        bg.addColorStop(0.5, '#10151f');
+        bg.addColorStop(1, '#0b0e17');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const nodeOut = 1 - win(t, ...B.nodeOut);
+        const edgeOut = 1 - win(t, ...B.edgeOut);
+        const labelOut = 1 - win(t, ...B.labelOut);
+        /* core fades in after the frame opens and out before the loop wraps —
+           like every node, so the loop seam carries nothing */
+        const coreEnv = win(t, 0.05, 0.55) * nodeOut;
+
+        /* center core — the site itself, breathing once per loop */
+        const glowA = 0.16 + 0.06 * Math.sin((2 * Math.PI * t) / B.glowCycle + Math.PI / 3);
+        let g = ctx.createRadialGradient(CX, CY, 0, CX, CY, 300);
+        g.addColorStop(0, hexA(ACC, glowA * coreEnv));
+        g.addColorStop(1, hexA(ACC, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        if (coreEnv > 0) {
+          const corePulse = 1 + 0.08 * Math.sin((2 * Math.PI * t) / B.pulse);
+          const CR = 7.5 * corePulse * coreEnv;
+          const cg = ctx.createRadialGradient(CX, CY, 0, CX, CY, CR * 4.6);
+          cg.addColorStop(0, hexA(ACC, 0.4 * coreEnv));
+          cg.addColorStop(1, hexA(ACC, 0));
+          ctx.fillStyle = cg;
+          ctx.fillRect(CX - CR * 5, CY - CR * 5, CR * 10, CR * 10);
+          ctx.fillStyle = hexA(ACC, 0.95 * coreEnv);
+          ctx.beginPath();
+          ctx.arc(CX, CY, CR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        /* constellation edges */
+        if (edgeOut > 0) {
+          edges.forEach((e, i) => {
+            const p = eoQuint(win(t, B.edgeIn + i * B.edgeStagger, B.edgeIn + i * B.edgeStagger + B.edgeDur));
+            if (p <= 0) return;
+            const A = nodes[e.a], Bn = nodes[e.b];
+            const ax = A.x + A.drift.ax * Math.sin((2 * Math.PI * t) / B.drift + A.drift.px);
+            const ay = A.y + A.drift.ay * Math.sin((2 * Math.PI * t) / B.drift + A.drift.py);
+            const bx = Bn.x + Bn.drift.ax * Math.sin((2 * Math.PI * t) / B.drift + Bn.drift.px);
+            const by = Bn.y + Bn.drift.ay * Math.sin((2 * Math.PI * t) / B.drift + Bn.drift.py);
+            const ex = lerp(ax, bx, p), ey = lerp(ay, by, p);
+            ctx.strokeStyle = `rgba(148 170 226 / ${0.20 * edgeOut})`;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+          });
+        }
+
+        /* nodes + labels + pop rings */
+        const labelIn = win(t, ...B.labelIn);
+        nodes.forEach((n, i) => {
+          const env = eoQuint(win(t, B.nodeIn + i * B.nodeStagger, B.nodeIn + i * B.nodeStagger + B.nodeDur)) * nodeOut;
+          if (env <= 0) return;
+          const x = n.x + n.drift.ax * Math.sin((2 * Math.PI * t) / B.drift + n.drift.px);
+          const y = n.y + n.drift.ay * Math.sin((2 * Math.PI * t) / B.drift + n.drift.py);
+          const pulse = 1 + 0.1 * Math.sin((2 * Math.PI * t) / B.pulse + n.pulse);
+          const R = (6.0 + n.seed * 2.4) * pulse;
+          const halo = ctx.createRadialGradient(x, y, 0, x, y, R * 5.4);
+          halo.addColorStop(0, hexA(n.color, 0.32 * env));
+          halo.addColorStop(1, hexA(n.color, 0));
+          ctx.fillStyle = halo;
+          ctx.fillRect(x - R * 6, y - R * 6, R * 12, R * 12);
+          ctx.fillStyle = hexA(n.color, 0.92 * env);
+          ctx.beginPath();
+          ctx.arc(x, y, R, 0, Math.PI * 2);
+          ctx.fill();
+          /* pop ring right after landing */
+          const rk = win(t, B.ringAt + i * B.nodeStagger, B.ringAt + i * B.nodeStagger + 0.7);
+          if (rk > 0 && rk < 1) {
+            ctx.strokeStyle = hexA(n.color, 0.5 * (1 - rk) * env);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(x, y, R + rk * 62, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          /* mono topic label */
+          const la = 0.6 * labelIn * labelOut;
+          if (la > 0.02) {
+            ctx.font = '19px "JetBrains Mono Var", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = hexA(INK, la * 0.8);
+            ctx.fillText(n.label, x, y + R + 26);
+          }
+        });
+
+        /* vignette — static, keeps the frame quiet at the edges */
+        const vg = ctx.createRadialGradient(CX, CY, H * 0.42, CX, CY, H * 1.05);
+        vg.addColorStop(0, 'rgba(8 10 16 / 0)');
+        vg.addColorStop(1, 'rgba(8 10 16 / 0.55)');
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* API — deterministic seek for the renderer, rAF preview otherwise     */
+      /* ------------------------------------------------------------------ */
+      window.__ready = false;
+      window.__seek = (t) => draw(((t % T) + T) % T);
+      window.__meta = () => ({ duration: T, width: W, height: H, nodes: nodes.length, edges: edges.length });
+
+      (async () => {
+        await document.fonts.load('19px "JetBrains Mono Var"');
+        window.__ready = true;
+        if (!new URLSearchParams(location.search).has('render')) {
+          const t0 = performance.now();
+          (function loop(now) {
+            window.__seek((now - t0) / 1000);
+            requestAnimationFrame(loop);
+          })(t0);
+        } else {
+          draw(0);
+        }
+      })();
+    </script>
+  </body>
+</html>

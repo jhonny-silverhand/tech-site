@@ -41,9 +41,9 @@ Everything else — connecting a real database, turning on the admin's AI drafti
 
 ## Core Features
 
-### Motion Studio (1.7.0, 2026-12-05)
-- **`/motion`** — three short brand films (Assembly / Constellation / Aurora) rendered frame-by-frame from deterministic HTML compositions, plus a fourth panel that runs the composition **live in your browser** — visitors remix the wordmark, accent and loop length directly
-- **OpenMotion-style project at `motion/studio/`** — compositions, `MOTION_DESIGN.md` creative spec, preset of record, and `render.py` (headless Chromium + ffmpeg) that renders to `website/public/media/motion/`; raw renders committed at `motion/studio/renders/`
+### Motion Studio (1.7.0 → 1.8.0, 2026-12-05/06)
+- **`/motion`** — three short brand films (Assembly / Constellation / Aurora) rendered frame-by-frame from deterministic HTML compositions, plus the **director's console**: all three compositions running live in the browser, every declared variable directable (wordmark, tagline, accent, ink, loop), and **shareable cuts** — `copy link` produces `/motion?film=…&wordmark=…` and the page reproduces that exact cut
+- **OpenMotion-style project at `motion/studio/`** — compositions, `MOTION_DESIGN.md` creative spec, preset of record, and `render.py` (headless Chromium + ffmpeg) that renders to `website/public/media/motion/` and serves every composition live; raw renders committed at `motion/studio/renders/`
 - Films play only while visible (IntersectionObserver); `prefers-reduced-motion` users get still posters
 
 ### Editorial Publication

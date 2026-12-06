@@ -66,9 +66,9 @@
     }
   },
   "live_panel": {
-    "serves": "composition/assembly.html",
-    "at": "website/public/media/motion/live/assembly.html",
-    "note": "The /motion live panel iframes this composition with URL variables (?wordmark= ?accent= ?duration=) — same convention the renderer uses."
+    "serves": "composition/assembly.html, composition/constellation.html, composition/aurora.html",
+    "at": "website/public/media/motion/live/{assembly,constellation,aurora}.html",
+    "note": "Since 1.8.0 the /motion director's console iframes ALL three compositions with their full URL variable sets (?wordmark= ?tagline= ?accent= ?ink= ?duration= for assembly; ?accent= ?ink= ?duration= for the texture films) — same convention the renderer uses. Cuts are shareable: /motion?film=&wordmark=&tagline=&accent=&ink=&duration= reproduces verbatim."
   },
   "niches": [
     { "label": "ai", "color": "#4F7DFF" },
