@@ -3,6 +3,23 @@
 All notable changes to tech//site are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.8.2] - 2026-12-06
+
+### Fixed — seed: auth.identities.email is a generated column
+
+First live run of the 1.8.1 seed failed on Supabase with
+`cannot insert a non-DEFAULT value into column "email"` — current Supabase
+projects generate `auth.identities.email` from `identity_data->>'email'`,
+so the seed no longer inserts it explicitly (the jsonb already carries the
+email; the generated column fills itself). No other statement touched.
+
+- Validation hardened to match real Supabase exactly: the local pgserver
+  mock's `auth.identities.email` is now `generated always as
+  (identity_data->>'email') stored` and the suite asserts the generated
+  column populates for all 8 personas — this failure class is caught
+  locally from now on. Full suite re-run green (apply, double-run
+  idempotency, sentinel non-destructiveness, site joins).
+
 ## [1.8.1] - 2026-12-06
 
 ### Added — real-data seed for Supabase (owner request: "give me bigass script that will add a lot more data on my site, like real data not any bs")

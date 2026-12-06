@@ -40,15 +40,17 @@ INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password,
                          email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
                          created_at, updated_at)
 VALUES ('c3881f93-33dd-57e0-9c14-580617f7f1ad', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-        'meera.krishnan@example.com', crypt('c6ea4d4bbb584edd9cf61236a5bd86d746fe8d48a41e407ab485053915932c10', gen_salt('bf')), now(),
+        'meera.krishnan@example.com', crypt('9844dbaa0ef44aca9d400c154faf289ccef193f2f57c457e8b477fbc7a6abcac', gen_salt('bf')), now(),
         '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
         '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO auth.identities (id, user_id, provider, identity_data, email, created_at, updated_at)
+-- NOTE: auth.identities.email is a GENERATED column on current Supabase
+-- (identity_data->>'email') — never insert into it; the jsonb carries it.
+INSERT INTO auth.identities (id, user_id, provider, identity_data, created_at, updated_at)
 SELECT 'c3881f93-33dd-57e0-9c14-580617f7f1ad', 'c3881f93-33dd-57e0-9c14-580617f7f1ad', 'email',
        '{"sub":"c3881f93-33dd-57e0-9c14-580617f7f1ad","email":"meera.krishnan@example.com","email_verified":true}'::jsonb,
-       'meera.krishnan@example.com', '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
+       '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
 WHERE NOT EXISTS (SELECT 1 FROM auth.identities WHERE user_id = 'c3881f93-33dd-57e0-9c14-580617f7f1ad');
 
 -- fix the trigger-created placeholder profile (user_xxxxxxxx), if fresh:
@@ -69,15 +71,17 @@ INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password,
                          email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
                          created_at, updated_at)
 VALUES ('5c8e9a7e-9ba3-5eef-8d7c-65032167f2dc', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-        'arjun.mehta@example.com', crypt('446329b018994beb90124999d09a157ddde4359166db44b7be3b8ac5c46f9c49', gen_salt('bf')), now(),
+        'arjun.mehta@example.com', crypt('d2361e3e62d44e1eb14010320a03520977fe914f072a401b8b971913f5c05798', gen_salt('bf')), now(),
         '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
         '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO auth.identities (id, user_id, provider, identity_data, email, created_at, updated_at)
+-- NOTE: auth.identities.email is a GENERATED column on current Supabase
+-- (identity_data->>'email') — never insert into it; the jsonb carries it.
+INSERT INTO auth.identities (id, user_id, provider, identity_data, created_at, updated_at)
 SELECT '5c8e9a7e-9ba3-5eef-8d7c-65032167f2dc', '5c8e9a7e-9ba3-5eef-8d7c-65032167f2dc', 'email',
        '{"sub":"5c8e9a7e-9ba3-5eef-8d7c-65032167f2dc","email":"arjun.mehta@example.com","email_verified":true}'::jsonb,
-       'arjun.mehta@example.com', '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
+       '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
 WHERE NOT EXISTS (SELECT 1 FROM auth.identities WHERE user_id = '5c8e9a7e-9ba3-5eef-8d7c-65032167f2dc');
 
 -- fix the trigger-created placeholder profile (user_xxxxxxxx), if fresh:
@@ -98,15 +102,17 @@ INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password,
                          email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
                          created_at, updated_at)
 VALUES ('73f48943-df60-5c6c-81fa-156193824395', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-        'sana.sheikh@example.com', crypt('40583cb6dc924119a85f21e483e6d7266b5b19872dfc45fdad32b40e3e40104f', gen_salt('bf')), now(),
+        'sana.sheikh@example.com', crypt('2e027e8032a24820b05caa355366e8eaeb7aace8be9e476d87c7b98b4ecad437', gen_salt('bf')), now(),
         '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
         '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO auth.identities (id, user_id, provider, identity_data, email, created_at, updated_at)
+-- NOTE: auth.identities.email is a GENERATED column on current Supabase
+-- (identity_data->>'email') — never insert into it; the jsonb carries it.
+INSERT INTO auth.identities (id, user_id, provider, identity_data, created_at, updated_at)
 SELECT '73f48943-df60-5c6c-81fa-156193824395', '73f48943-df60-5c6c-81fa-156193824395', 'email',
        '{"sub":"73f48943-df60-5c6c-81fa-156193824395","email":"sana.sheikh@example.com","email_verified":true}'::jsonb,
-       'sana.sheikh@example.com', '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
+       '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
 WHERE NOT EXISTS (SELECT 1 FROM auth.identities WHERE user_id = '73f48943-df60-5c6c-81fa-156193824395');
 
 -- fix the trigger-created placeholder profile (user_xxxxxxxx), if fresh:
@@ -127,15 +133,17 @@ INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password,
                          email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
                          created_at, updated_at)
 VALUES ('f4caef6c-0f76-5790-bc3e-9169c7053ccd', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-        'rahul.verma@example.com', crypt('9e8e9761ea714d57badada17425d4d87ba8433c0ab7e498cae750e2d95dbe9f5', gen_salt('bf')), now(),
+        'rahul.verma@example.com', crypt('eac7a80de3c24575b4ce1420b4df30880a8d80f1b58045159488ce63d4526f13', gen_salt('bf')), now(),
         '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
         '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO auth.identities (id, user_id, provider, identity_data, email, created_at, updated_at)
+-- NOTE: auth.identities.email is a GENERATED column on current Supabase
+-- (identity_data->>'email') — never insert into it; the jsonb carries it.
+INSERT INTO auth.identities (id, user_id, provider, identity_data, created_at, updated_at)
 SELECT 'f4caef6c-0f76-5790-bc3e-9169c7053ccd', 'f4caef6c-0f76-5790-bc3e-9169c7053ccd', 'email',
        '{"sub":"f4caef6c-0f76-5790-bc3e-9169c7053ccd","email":"rahul.verma@example.com","email_verified":true}'::jsonb,
-       'rahul.verma@example.com', '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
+       '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
 WHERE NOT EXISTS (SELECT 1 FROM auth.identities WHERE user_id = 'f4caef6c-0f76-5790-bc3e-9169c7053ccd');
 
 -- fix the trigger-created placeholder profile (user_xxxxxxxx), if fresh:
@@ -156,15 +164,17 @@ INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password,
                          email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
                          created_at, updated_at)
 VALUES ('66c0bc23-6dad-5a99-a94e-9d27ed43b902', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-        'dev.patel@example.com', crypt('a6a38ee6703348a0ab0efb84e90a59758b1ca49d39294a3f94353f30e3608b8f', gen_salt('bf')), now(),
+        'dev.patel@example.com', crypt('4ffcf0b643b44542b04c268c5638d317c3888a64c6a64db7b1a6c730cc658bbe', gen_salt('bf')), now(),
         '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
         '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO auth.identities (id, user_id, provider, identity_data, email, created_at, updated_at)
+-- NOTE: auth.identities.email is a GENERATED column on current Supabase
+-- (identity_data->>'email') — never insert into it; the jsonb carries it.
+INSERT INTO auth.identities (id, user_id, provider, identity_data, created_at, updated_at)
 SELECT '66c0bc23-6dad-5a99-a94e-9d27ed43b902', '66c0bc23-6dad-5a99-a94e-9d27ed43b902', 'email',
        '{"sub":"66c0bc23-6dad-5a99-a94e-9d27ed43b902","email":"dev.patel@example.com","email_verified":true}'::jsonb,
-       'dev.patel@example.com', '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
+       '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
 WHERE NOT EXISTS (SELECT 1 FROM auth.identities WHERE user_id = '66c0bc23-6dad-5a99-a94e-9d27ed43b902');
 
 -- fix the trigger-created placeholder profile (user_xxxxxxxx), if fresh:
@@ -185,15 +195,17 @@ INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password,
                          email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
                          created_at, updated_at)
 VALUES ('38de5698-0570-5a90-9936-b4d264a87fc0', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-        'priya.nair@example.com', crypt('e17786b13f164b05befbc31153550e873da86e0f38d1427f9e24d1da98bffbb8', gen_salt('bf')), now(),
+        'priya.nair@example.com', crypt('18098f94106241228d739c8cdafd5084e323789001f443bd9fa8d4d0e2e5f683', gen_salt('bf')), now(),
         '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
         '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO auth.identities (id, user_id, provider, identity_data, email, created_at, updated_at)
+-- NOTE: auth.identities.email is a GENERATED column on current Supabase
+-- (identity_data->>'email') — never insert into it; the jsonb carries it.
+INSERT INTO auth.identities (id, user_id, provider, identity_data, created_at, updated_at)
 SELECT '38de5698-0570-5a90-9936-b4d264a87fc0', '38de5698-0570-5a90-9936-b4d264a87fc0', 'email',
        '{"sub":"38de5698-0570-5a90-9936-b4d264a87fc0","email":"priya.nair@example.com","email_verified":true}'::jsonb,
-       'priya.nair@example.com', '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
+       '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
 WHERE NOT EXISTS (SELECT 1 FROM auth.identities WHERE user_id = '38de5698-0570-5a90-9936-b4d264a87fc0');
 
 -- fix the trigger-created placeholder profile (user_xxxxxxxx), if fresh:
@@ -214,15 +226,17 @@ INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password,
                          email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
                          created_at, updated_at)
 VALUES ('48ea5002-234a-58ad-a145-f1b7ab1cd30a', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-        'kabir.anand@example.com', crypt('65a2722a95d649a3a22ba72c02f5ebed4eba7d4a79bb40e1ba3ff1e147f5d31e', gen_salt('bf')), now(),
+        'kabir.anand@example.com', crypt('b02e9cfeee7042bfa7ed98b25a6e1504af8b40ac2a3346879c8471615d43a812', gen_salt('bf')), now(),
         '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
         '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO auth.identities (id, user_id, provider, identity_data, email, created_at, updated_at)
+-- NOTE: auth.identities.email is a GENERATED column on current Supabase
+-- (identity_data->>'email') — never insert into it; the jsonb carries it.
+INSERT INTO auth.identities (id, user_id, provider, identity_data, created_at, updated_at)
 SELECT '48ea5002-234a-58ad-a145-f1b7ab1cd30a', '48ea5002-234a-58ad-a145-f1b7ab1cd30a', 'email',
        '{"sub":"48ea5002-234a-58ad-a145-f1b7ab1cd30a","email":"kabir.anand@example.com","email_verified":true}'::jsonb,
-       'kabir.anand@example.com', '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
+       '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
 WHERE NOT EXISTS (SELECT 1 FROM auth.identities WHERE user_id = '48ea5002-234a-58ad-a145-f1b7ab1cd30a');
 
 -- fix the trigger-created placeholder profile (user_xxxxxxxx), if fresh:
@@ -243,15 +257,17 @@ INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password,
                          email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
                          created_at, updated_at)
 VALUES ('ff344256-ff83-595f-b95e-2662ca4fe7b3', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-        'ananya.rao@example.com', crypt('db8e10fdf4184d44baf9b67937bb49214af058f19a7f4a548b3774261f37f726', gen_salt('bf')), now(),
+        'ananya.rao@example.com', crypt('251b4452dcd5466ca4e5b7834e353d852aea5a143e154368a553d9d96b9d85f5', gen_salt('bf')), now(),
         '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
         '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO auth.identities (id, user_id, provider, identity_data, email, created_at, updated_at)
+-- NOTE: auth.identities.email is a GENERATED column on current Supabase
+-- (identity_data->>'email') — never insert into it; the jsonb carries it.
+INSERT INTO auth.identities (id, user_id, provider, identity_data, created_at, updated_at)
 SELECT 'ff344256-ff83-595f-b95e-2662ca4fe7b3', 'ff344256-ff83-595f-b95e-2662ca4fe7b3', 'email',
        '{"sub":"ff344256-ff83-595f-b95e-2662ca4fe7b3","email":"ananya.rao@example.com","email_verified":true}'::jsonb,
-       'ananya.rao@example.com', '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
+       '2025-12-01T10:00:00Z', '2025-12-01T10:00:00Z'
 WHERE NOT EXISTS (SELECT 1 FROM auth.identities WHERE user_id = 'ff344256-ff83-595f-b95e-2662ca4fe7b3');
 
 -- fix the trigger-created placeholder profile (user_xxxxxxxx), if fresh:
